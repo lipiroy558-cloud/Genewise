@@ -1,0 +1,101 @@
+You are a senior full-stack engineer working on GeneWise — an AI-powered family history risk estimator web app.
+
+The app currently has:
+- Frontend: index.html (vanilla HTML/CSS/JS)
+- Backend: app.py (Flask)
+- Inputs: age, diabetes_family, bp_family, heart_family, cancer_family, language
+
+YOUR TASK: Add the following new features to BOTH index.html and app.py.
+
+---
+
+## NEW INPUT FIELDS TO ADD
+
+For each family member with a disease, collect:
+
+1. RELATIONSHIP
+   - Options: Parent, Grandparent, Sibling, Uncle/Aunt
+   - This matters because closer relatives = higher risk weight
+
+2. DISEASE SEVERITY / DEGREE
+   - Options: Mild, Moderate, Severe
+   - Mild = low weight, Severe = high weight in risk scoring
+
+3. AGE OF ONSET
+   - How old was the relative when they were diagnosed?
+   - Early onset (before 40) = much higher hereditary risk
+   - Input: number field, range 1–100
+
+4. DURATION OF ILLNESS
+   - How many years did/does the person have the disease?
+   - Input: number field or dropdown (< 1 year, 1–5 years, 5–10 years, 10+ years)
+
+5. STATUS OF RELATIVE
+   - Is that relative currently Alive or Deceased?
+   - If Deceased: was the disease the cause of death? (Yes / No)
+   - This adds significant weight to the risk score
+
+---
+
+## CHANGES REQUIRED IN app.py
+
+1. Update calculate_risk_score() to accept and process these new fields:
+   - Closer relationship → higher weight multiplier (Parent: 1.5x, Grandparent: 1.2x, Sibling: 1.4x, Uncle/Aunt: 1.0x)
+   - Higher severity → more points (Mild: +10, Moderate: +20, Severe: +30)
+   - Earlier age of onset → more points (before 40: +20, 40–60: +10, after 60: +5)
+   - Longer duration → slightly more points
+   - Deceased AND disease was cause of death → +15 extra points per condition
+
+2. Update validate_inputs() to accept these new optional fields gracefully
+   - These fields should be OPTIONAL — if not provided, use default weights
+   - Never break if frontend sends old format
+
+3. Update generate_groq_explanation() prompt to include:
+   - Relationship context ("your father had severe diabetes diagnosed at 35")
+   - Status context ("he passed away due to complications")
+   - Make the explanation feel personal and specific, not generic
+
+---
+
+## CHANGES REQUIRED IN index.html
+
+1. After each family history toggle (diabetes/bp/heart/cancer), if user selects YES:
+   - Smoothly reveal an expanded detail panel (CSS transition, not abrupt)
+   - Show fields: Relationship, Severity, Age of Onset, Duration, Status (Alive/Deceased)
+   - If Deceased: show a follow-up question "Was this disease the cause of death?" (Yes/No toggle)
+
+2. UI requirements:
+   - Keep the existing dark teal design — do NOT change colors or fonts
+   - Detail panels should slide down smoothly when Yes is selected
+   - Use the same toggle-btn style for Alive/Deceased and cause-of-death buttons
+   - Use the same input/select styling for Age of Onset and Duration fields
+
+3. Update the JS predict() function:
+   - Collect all new fields from expanded panels
+   - Include them in the JSON payload sent to /predict
+   - If a field's panel is hidden (user selected No), don't include those fields
+
+4. Update the stats row at the bottom:
+   - Change "4 Conditions Tracked" to "5 Risk Factors"
+   - Change "4 Input Factors" to "Multi-Generation"
+
+---
+
+## RULES
+
+- Do NOT change the overall design, color scheme, or layout
+- Do NOT remove any existing fields
+- Keep all code in the same two files (index.html and app.py)
+- New fields must be optional and backward compatible
+- Test that the app still works even if user only fills the basic fields
+- Add clear comments in the code explaining each new section
+
+---
+
+## OUTPUT
+
+Give me:
+1. Complete updated app.py
+2. Complete updated index.html
+
+Both files fully working, no placeholders, no TODOs.
