@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeneWise — Disease Risk Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #07111f;
+      --navy-card:   rgba(255,255,255,0.045);
+      --teal:        #0d9488;
+      --teal-light:  #2dd4bf;
+      --teal-glow:   #5eead4;
+      --slate:       #7a93af;
+      --white:       #f1f5f9;
+      --dim:         rgba(255,255,255,0.5);
+      --card-border: rgba(255,255,255,0.08);
+      --low:         #10b981;
+      --low-bg:      rgba(16,185,129,0.13);
+      --med:         #f59e0b;
+      --med-bg:      rgba(245,158,11,0.13);
+      --high:        #ef4444;
+      --high-bg:     rgba(239,68,68,0.13);
+      --r:           16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 10%, rgba(13,148,136,0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 88% 85%, rgba(79,70,229,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.028) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 44px 20px 80px;
+    }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 52px;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    .logo { display: flex; align-items: center; gap: 11px; }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--teal), #6366f1);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(13,148,136,0.4);
+    }
+
+    .logo-name { font-family: 'DM Serif Display', serif; font-size: 1.2rem; letter-spacing: -0.01em; }
+    .logo-name em { color: var(--teal-light); font-style: normal; }
+
+    .badge {
+      font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--teal-light);
+      border: 1px solid rgba(45,212,191,0.28);
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(45,212,191,0.07);
+    }
+
+    /* Hero */
+    .hero { text-align: center; margin-bottom: 48px; animation: fadeUp 0.6s 0.05s ease both; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--teal-light); margin-bottom: 16px;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; display: block; height: 1px; width: 36px;
+      background: linear-gradient(to right, transparent, var(--teal-light));
+    }
+    .eyebrow::after { transform: scaleX(-1); }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1; letter-spacing: -0.025em; margin-bottom: 14px;
+      background: linear-gradient(140deg, #f1f5f9 0%, var(--teal-glow) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 0.97rem; color: var(--slate);
+      max-width: 420px; margin: 0 auto; line-height: 1.7; font-weight: 300;
+    }
+
+    /* Age strip */
+    .age-strip {
+      display: flex; gap: 14px; margin-bottom: 28px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .glass {
+      background: var(--navy-card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r);
+      backdrop-filter: blur(10px);
+    }
+
+    .age-input-box { padding: 22px 24px; flex: 0 0 auto; }
+    .age-info-box  { padding: 20px 24px; flex: 1; display: flex; align-items: center; gap: 14px; }
+
+    label {
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--slate); display: block; margin-bottom: 9px;
+    }
+
+    input[type="number"] {
+      width: 140px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 12px 16px;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif; font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    input[type="number"]:focus {
+      border-color: var(--teal);
+      background: rgba(13,148,136,0.08);
+      box-shadow: 0 0 0 3px rgba(13,148,136,0.14);
+    }
+    input::placeholder { color: rgba(148,163,184,0.4); }
+
+    /* Section label */
+    .section-label {
+      font-size: 0.67rem; font-weight: 600;
+      letter-spacing: 0.13em; text-transform: uppercase;
+      color: var(--slate); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--card-border); }
+
+    /* Disease grid */
+    .disease-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 26px;
+      animation: fadeUp 0.6s 0.15s ease both;
+    }
+
+    .disease-card {
+      background: var(--navy-card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+      backdrop-filter: blur(10px);
+    }
+    .disease-card:hover { border-color: rgba(45,212,191,0.35); background: rgba(13,148,136,0.06); }
+    .disease-card.selected {
+      border-color: rgba(45,212,191,0.55);
+      background: rgba(13,148,136,0.1);
+      box-shadow: 0 0 22px rgba(13,148,136,0.13);
+    }
+
+    .card-top { display: flex; align-items: center; gap: 14px; padding: 18px 18px 16px; }
+
+    .card-icon {
+      width: 46px; height: 46px; flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      transition: background 0.25s;
+    }
+    .disease-card.selected .card-icon { background: rgba(13,148,136,0.22); }
+
+    .card-info { flex: 1; }
+    .card-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 2px; }
+    .card-sub  { font-size: 0.72rem; color: var(--slate); }
+
+    .card-chevron {
+      font-size: 12px; color: var(--slate);
+      transition: transform 0.3s, color 0.2s;
+    }
+    .disease-card.selected .card-chevron { transform: rotate(180deg); color: var(--teal-light); }
+
+    /* Member picker */
+    .member-picker {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1), padding 0.3s;
+      border-top: 1px solid transparent;
+    }
+    .disease-card.selected .member-picker {
+      max-height: 200px;
+      border-top-color: rgba(255,255,255,0.06);
+      padding: 14px 18px 18px;
+    }
+
+    .picker-label {
+      font-size: 0.66rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--slate); margin-bottom: 10px;
+    }
+
+    .member-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip {
+      font-size: 0.74rem; font-weight: 500;
+      padding: 5px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--dim);
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .chip:hover { border-color: rgba(45,212,191,0.4); color: var(--white); }
+    .chip.on { background: rgba(13,148,136,0.2); border-color: var(--teal); color: var(--teal-light); }
+
+    /* Predict */
+    .predict-wrap { animation: fadeUp 0.6s 0.2s ease both; }
+
+    .predict-btn {
+      width: 100%; padding: 16px;
+      border-radius: 13px; border: none;
+      background: linear-gradient(135deg, var(--teal) 0%, #0f766e 45%, #6366f1 100%);
+      background-size: 200% 200%; background-position: 0% 50%;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 600; letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 4px 22px rgba(13,148,136,0.35);
+    }
+    .predict-btn:hover { background-position: 100% 50%; box-shadow: 0 8px 30px rgba(13,148,136,0.5); transform: translateY(-1px); }
+    .predict-btn:active { transform: translateY(0); }
+    .predict-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .loader { display: none; align-items: center; justify-content: center; gap: 6px; padding: 18px; }
+    .loader.on { display: flex; }
+    .loader-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--teal-light);
+      animation: bounce 1.2s infinite;
+    }
+    .loader-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loader-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    .error-msg {
+      display: none;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 10px; padding: 13px 18px;
+      font-size: 0.87rem; color: #fca5a5; margin-top: 14px;
+    }
+    .error-msg.on { display: block; }
+
+    /* Result */
+    .result-card {
+      margin-top: 22px; display: none;
+      background: var(--navy-card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r); padding: 30px;
+      backdrop-filter: blur(10px);
+      animation: fadeUp 0.5s ease both;
+    }
+    .result-card.on { display: block; }
+
+    .result-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    }
+
+    .result-title {
+      font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-light);
+    }
+
+    .risk-chip {
+      padding: 6px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 0.82rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      border: 1.5px solid;
+    }
+    .r-Low    { color: var(--low);  border-color: var(--low);  background: var(--low-bg); }
+    .r-Medium { color: var(--med);  border-color: var(--med);  background: var(--med-bg); }
+    .r-High   { color: var(--high); border-color: var(--high); background: var(--high-bg); }
+
+    .meter-labels { display: flex; justify-content: space-between; font-size: 0.67rem; color: var(--slate); margin-bottom: 7px; }
+    .meter-track  { height: 7px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .meter-fill   { height: 100%; border-radius: 999px; width: 0%; transition: width 1s cubic-bezier(0.25,1,0.5,1); }
+    .mf-Low    { background: linear-gradient(90deg, #064e3b, var(--low)); }
+    .mf-Medium { background: linear-gradient(90deg, #78350f, var(--med)); }
+    .mf-High   { background: linear-gradient(90deg, #7f1d1d, var(--high)); }
+
+    .meter-score { text-align: right; font-size: 0.72rem; color: var(--slate); margin-bottom: 20px; }
+    .meter-score b { font-size: 1.1rem; color: var(--white); }
+
+    .explanation {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-left: 3px solid var(--teal);
+      border-radius: 10px; padding: 14px 18px;
+      font-size: 0.88rem; color: rgba(241,245,249,0.78);
+      line-height: 1.78; font-weight: 300;
+    }
+    .explanation.el-Low    { border-left-color: var(--low); }
+    .explanation.el-Medium { border-left-color: var(--med); }
+    .explanation.el-High   { border-left-color: var(--high); }
+
+    .disclaimer {
+      margin-top: 13px; display: flex; align-items: flex-start; gap: 7px;
+      font-size: 0.71rem; color: var(--slate); opacity: 0.65;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.35s ease both;
+    }
+    .stat-chip {
+      flex: 1; min-width: 120px;
+      background: var(--navy-card);
+      border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 16px; text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .stat-num { font-family: 'DM Serif Display', serif; font-size: 1.7rem; color: var(--teal-light); display: block; }
+    .stat-lbl { font-size: 0.67rem; color: var(--slate); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 3px; }
+
+    footer {
+      text-align: center; margin-top: 50px;
+      font-size: 0.74rem; color: rgba(120,147,175,0.4); letter-spacing: 0.04em;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes bounce {
+      0%, 80%, 100% { transform:translateY(0); }
+      40%           { transform:translateY(-9px); }
+    }
+
+    @media (max-width: 560px) {
+      .disease-grid { grid-template-columns: 1fr; }
+      .age-strip     { flex-direction: column; }
+      header         { flex-direction: column; gap: 14px; align-items: flex-start; }
+      .stats-row     { flex-direction: column; }
+      input[type="number"] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧬</div>
+      <span class="logo-name">Gene<em>Wise</em></span>
+    </div>
+    <div class="badge">AI-Powered · Beta</div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow">Hereditary Risk Intelligence</div>
+    <h1>Family Disease<br>History</h1>
+    <p class="hero-sub">Tap a disease to expand and select which family members were affected.</p>
+  </div>
+
+  <!-- Age strip -->
+  <div class="age-strip">
+    <div class="glass age-input-box">
+      <label for="age">Your Age</label>
+      <input type="number" id="age" placeholder="e.g. 45" min="1" max="120" />
+    </div>
+    <div class="glass age-info-box">
+      <div style="font-size:26px; flex-shrink:0;">📊</div>
+      <div>
+        <div style="font-size:0.8rem; font-weight:600; color:var(--teal-light); margin-bottom:3px;">Risk Engine Ready</div>
+        <div style="font-size:0.77rem; color:var(--slate); line-height:1.55;">Select conditions below and hit Analyse Risk to receive your personalised hereditary score.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section label -->
+  <div class="section-label">Select Disease · Tap to Expand</div>
+
+  <!-- Disease grid -->
+  <div class="disease-grid" id="disease-grid">
+
+    <div class="disease-card" id="card-diabetes" onclick="toggleCard('diabetes')">
+      <div class="card-top">
+        <div class="card-icon">💉</div>
+        <div class="card-info">
+          <div class="card-name">Diabetes</div>
+          <div class="card-sub">Type 1 / Type 2</div>
+        </div>
+        <div class="card-chevron" id="chev-diabetes">▾</div>
+      </div>
+      <div class="member-picker" id="picker-diabetes">
+        <div class="picker-label">Who was affected?</div>
+        <div class="member-chips" id="chips-diabetes"></div>
+      </div>
+    </div>
+
+    <div class="disease-card" id="card-bp" onclick="toggleCard('bp')">
+      <div class="card-top">
+        <div class="card-icon">🩺</div>
+        <div class="card-info">
+          <div class="card-name">Blood Pressure</div>
+          <div class="card-sub">Hypertension</div>
+        </div>
+        <div class="card-chevron" id="chev-bp">▾</div>
+      </div>
+      <div class="member-picker" id="picker-bp">
+        <div class="picker-label">Who was affected?</div>
+        <div class="member-chips" id="chips-bp"></div>
+      </div>
+    </div>
+
+    <div class="disease-card" id="card-heart" onclick="toggleCard('heart')">
+      <div class="card-top">
+        <div class="card-icon">❤️</div>
+        <div class="card-info">
+          <div class="card-name">Heart Disease</div>
+          <div class="card-sub">Cardiovascular</div>
+        </div>
+        <div class="card-chevron" id="chev-heart">▾</div>
+      </div>
+      <div class="member-picker" id="picker-heart">
+        <div class="picker-label">Who was affected?</div>
+        <div class="member-chips" id="chips-heart"></div>
+      </div>
+    </div>
+
+    <div class="disease-card" id="card-cancer" onclick="toggleCard('cancer')">
+      <div class="card-top">
+        <div class="card-icon">🔬</div>
+        <div class="card-info">
+          <div class="card-name">Cancer</div>
+          <div class="card-sub">Any Type</div>
+        </div>
+        <div class="card-chevron" id="chev-cancer">▾</div>
+      </div>
+      <div class="member-picker" id="picker-cancer">
+        <div class="picker-label">Who was affected?</div>
+        <div class="member-chips" id="chips-cancer"></div>
+      </div>
+    </div>
+
+    <div class="disease-card" id="card-alz" onclick="toggleCard('alz')">
+      <div class="card-top">
+        <div class="card-icon">🧠</div>
+        <div class="card-info">
+          <div class="card-name">Alzheimer's</div>
+          <div class="card-sub">Dementia</div>
+        </div>
+        <div class="card-chevron" id="chev-alz">▾</div>
+      </div>
+      <div class="member-picker" id="picker-alz">
+        <div class="picker-label">Who was affected?</div>
+        <div class="member-chips" id="chips-alz"></div>
+      </div>
+    </div>
+
+    <div class="disease-card" id="card-thyroid" onclick="toggleCard('thyroid')">
+      <div class="card-top">
+        <div class="card-icon">⚕️</div>
+        <div class="card-info">
+          <div class="card-name">Thyroid</div>
+          <div class="card-sub">Hypo / Hyper</div>
+        </div>
+        <div class="card-chevron" id="chev-thyroid">▾</div>
+      </div>
+      <div class="member-picker" id="picker-thyroid">
+        <div class="picker-label">Who was affected?</div>
+        <div class="member-chips" id="chips-thyroid"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Predict -->
+  <div class="predict-wrap">
+    <button class="predict-btn" id="predict-btn" onclick="predict()">Analyse Risk →</button>
+    <div class="error-msg" id="error-msg"></div>
+    <div class="loader" id="loader">
+      <div class="loader-dot"></div>
+      <div class="loader-dot"></div>
+      <div class="loader-dot"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="result-card">
+    <div class="result-top">
+      <span class="result-title">Analysis Complete</span>
+      <span class="risk-chip" id="risk-chip">—</span>
+    </div>
+    <div class="meter-labels"><span>Low</span><span>Medium</span><span>High</span></div>
+    <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+    <div class="meter-score">Risk score: <b id="score-num">—</b> / 100</div>
+    <div class="explanation" id="explanation">—</div>
+    <div class="disclaimer">
+      <span style="flex-shrink:0">ℹ️</span>
+      <span>For informational use only. Consult a qualified healthcare professional for medical advice.</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-chip"><span class="stat-num">6</span><div class="stat-lbl">Conditions</div></div>
+    <div class="stat-chip"><span class="stat-num">7</span><div class="stat-lbl">Family Members</div></div>
+    <div class="stat-chip"><span class="stat-num">AI</span><div class="stat-lbl">Risk Engine</div></div>
+  </div>
+
+  <footer>Built for Hackathon &nbsp;·&nbsp; <strong>GeneWise AI</strong> &nbsp;·&nbsp; Predictive Health Intelligence</footer>
+</div>
+
+<script>
+  const MEMBERS  = ['Mother','Father','Sibling','Grandma','Grandpa','Uncle/Aunt','None'];
+  const DISEASES = ['diabetes','bp','heart','cancer','alz','thyroid'];
+  const state    = {};
+  DISEASES.forEach(d => { state[d] = new Set(); });
+
+  // Build member chips
+  DISEASES.forEach(disease => {
+    const container = document.getElementById('chips-' + disease);
+    MEMBERS.forEach(m => {
+      const chip = document.createElement('div');
+      chip.className   = 'chip';
+      chip.textContent = m;
+      chip.onclick = e => {
+        e.stopPropagation();
+        if (m === 'None') {
+          state[disease].clear();
+          state[disease].add('None');
+        } else {
+          state[disease].delete('None');
+          state[disease].has(m) ? state[disease].delete(m) : state[disease].add(m);
+        }
+        refreshChips(disease);
+      };
+      container.appendChild(chip);
+    });
+  });
+
+  function refreshChips(disease) {
+    document.querySelectorAll('#chips-' + disease + ' .chip').forEach(chip => {
+      chip.classList.toggle('on', state[disease].has(chip.textContent));
+    });
+  }
+
+  function toggleCard(disease) {
+    document.getElementById('card-' + disease).classList.toggle('selected');
+  }
+
+  function hasFamily(d) { return state[d].size > 0 && !state[d].has('None'); }
+
+  function calcScore(age) {
+    let s = 0;
+    if (age >= 60) s += 30; else if (age >= 45) s += 20; else if (age >= 30) s += 10;
+    if (hasFamily('diabetes')) s += 22;
+    if (hasFamily('bp'))       s += 18;
+    if (hasFamily('heart'))    s += 22;
+    if (hasFamily('cancer'))   s += 12;
+    if (hasFamily('alz'))      s += 10;
+    if (hasFamily('thyroid'))  s += 8;
+    const n = DISEASES.filter(hasFamily).length;
+    if (n >= 3) s += 10; else if (n >= 2) s += 5;
+    return Math.min(s, 100);
+  }
+
+  function toRisk(s) { return s >= 60 ? 'High' : s >= 30 ? 'Medium' : 'Low'; }
+
+  function buildExplanation(risk, age, score) {
+    const names = { diabetes:'diabetes', bp:'high blood pressure', heart:'heart disease',
+                    cancer:'cancer', alz:"Alzheimer's / dementia", thyroid:'thyroid disorder' };
+    const affected = DISEASES.filter(hasFamily).map(d => names[d]);
+    const base = `Based on your age (${age})`;
+    if (!affected.length)
+      return base + `, with no family history detected, your hereditary risk is LOW. Maintain regular check-ups and a healthy lifestyle.`;
+    const joined = affected.length > 1
+      ? affected.slice(0,-1).join(', ') + ' and ' + affected.at(-1) : affected[0];
+    if (risk === 'High')   return `${base} and family history of ${joined}, your hereditary risk is HIGH (score ${score}/100). We strongly recommend genetic counselling and preventive screening with your doctor.`;
+    if (risk === 'Medium') return `${base} and family history of ${joined}, your hereditary risk is MODERATE (score ${score}/100). Consider lifestyle modifications and regular health monitoring.`;
+    return `${base} and family history of ${joined}, your hereditary risk is LOW (score ${score}/100). Continue routine health check-ups and a balanced lifestyle.`;
+  }
+
+  async function predict() {
+    const age    = parseInt(document.getElementById('age').value);
+    const errEl  = document.getElementById('error-msg');
+    const loader = document.getElementById('loader');
+    const btn    = document.getElementById('predict-btn');
+    const res    = document.getElementById('result-card');
+
+    errEl.className = 'error-msg';
+    res.className   = 'result-card';
+
+    if (!age || age < 1 || age > 120) { showError('Please enter a valid age (1–120).'); return; }
+
+    btn.disabled = true; btn.textContent = 'Analysing…';
+    loader.classList.add('on');
+
+    const payload = {
+      age, diabetes_family: hasFamily('diabetes')?1:0,
+      bp_family: hasFamily('bp')?1:0, heart_family: hasFamily('heart')?1:0
+    };
+
+    let data;
+    try {
+      const r = await fetch('http://127.0.0.1:5000/predict', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error();
+      data = await r.json();
+      if (!data.score) data.score = calcScore(age);
+    } catch {
+      const score = calcScore(age), risk = toRisk(score);
+      data = { risk, score, explanation: buildExplanation(risk, age, score) };
+    }
+
+    renderResult(data);
+    btn.disabled = false; btn.textContent = 'Analyse Risk →';
+    loader.classList.remove('on');
+  }
+
+  function renderResult({ risk, score, explanation }) {
+    const res    = document.getElementById('result-card');
+    const chip   = document.getElementById('risk-chip');
+    const fill   = document.getElementById('meter-fill');
+    const scoreEl= document.getElementById('score-num');
+    const expl   = document.getElementById('explanation');
+
+    chip.textContent    = risk;
+    chip.className      = 'risk-chip r-' + risk;
+    scoreEl.textContent = score;
+    fill.className      = 'meter-fill mf-' + risk;
+    expl.textContent    = explanation;
+    expl.className      = 'explanation el-' + risk;
+
+    res.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = score + '%'; }));
+    res.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg; el.classList.add('on');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement.id === 'age') predict();
+  });
+</script>
+</body>
+</html>
