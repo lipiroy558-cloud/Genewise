@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🧬 GeneWise — Disease Risk Predictor (Backend)
 
 A minimal Flask + rule-based ML backend for predicting disease risk from family medical history.
@@ -125,3 +126,30 @@ This runs all 4 test cases directly against the logic AND (if the server is runn
 | 0–29        | 🟢 Low     |
 | 30–59       | 🟡 Medium  |
 | 60+         | 🔴 High    |
+=======
+# Genewise — Disease Risk Prediction web App
+
+Genewise is a web application that predicts disease risk using user inputs and basic rule-based logic. It includes a frontend interface and a Python Flask backend.
+
+## Tech Stack
+- HTML (Frontend)
+- Python Flask (Backend)
+
+## Features
+- Interactive user input form
+- Backend processing using Python Flask
+- Rule-based disease risk prediction
+- Displays prediction results to user
+ 
+## How to Run
+1. Install requirements:
+   pip install -r requirements.txt
+
+2. Run the app:
+   python app.py
+
+## Contributors
+- Lipi Roy
+- Rajat Chakrobarty
+- Ranjana Shaw
+>>>>>>> 8f2bc90ce030865a6e35c66455bbb889dfef28a8
